@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import re
 
+import pytest
 from webtest import TestApp
 
+from search_engine.app import create_app
 from search_engine.store import MemoryStore
 from tests.conftest import API_TOKEN
 
@@ -142,3 +144,18 @@ def test_large_multibyte_document_fits_request_limit(client) -> None:
     form["title"] = "CJK form"
     form["body"] = body
     assert form.submit().status_int == 201
+
+
+@pytest.mark.parametrize("host", ["localhost", "localhost:8080", "127.0.0.1:8080", "[::1]:8080"])
+def test_allowed_hosts_are_served(client, host: str) -> None:
+    assert client.get("/healthz", headers={"Host": host}).status_int == 200
+
+
+def test_unknown_host_is_rejected(client) -> None:
+    res = client.get("/api/search?q=mongo", headers={"Host": "evil.example:8080"}, status=400)
+    assert res.headers["X-Content-Type-Options"] == "nosniff"
+
+
+def test_wildcard_allows_any_host(store) -> None:
+    app = TestApp(create_app(store, allowed_hosts=("*",)))
+    assert app.get("/healthz", headers={"Host": "search.example.com"}).status_int == 200

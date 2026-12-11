@@ -133,5 +133,8 @@ def test_settings_from_env() -> None:
     assert settings.mongo_uri == "mongodb://db"
     assert settings.secure_cookies is True
     assert settings.api_token is None
+    assert settings.allowed_hosts == ("localhost", "127.0.0.1", "[::1]")
+    custom = Settings.from_env({"SEARCH_ENGINE_ALLOWED_HOSTS": " Search.Example.com , localhost "})
+    assert custom.allowed_hosts == ("search.example.com", "localhost")
     assert settings.host == "127.0.0.1"
     assert settings.debug is False

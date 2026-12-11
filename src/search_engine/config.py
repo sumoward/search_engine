@@ -7,6 +7,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 _TRUE = {"1", "true", "yes", "on"}
+DEFAULT_ALLOWED_HOSTS = ("localhost", "127.0.0.1", "[::1]")
 
 
 @dataclass(frozen=True)
@@ -18,6 +19,7 @@ class Settings:
     api_token: str | None = None
     secure_cookies: bool = False
     debug: bool = False
+    allowed_hosts: tuple[str, ...] = DEFAULT_ALLOWED_HOSTS
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> Settings:
@@ -34,4 +36,8 @@ class Settings:
             api_token=env.get("SEARCH_ENGINE_API_TOKEN") or None,
             secure_cookies=flag("SEARCH_ENGINE_SECURE_COOKIES"),
             debug=flag("SEARCH_ENGINE_DEBUG"),
+            allowed_hosts=tuple(
+                h.strip().lower() for h in env.get("SEARCH_ENGINE_ALLOWED_HOSTS", "").split(",") if h.strip()
+            )
+            or DEFAULT_ALLOWED_HOSTS,
         )

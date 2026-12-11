@@ -57,6 +57,7 @@ load a `.env` file itself, so export it first (`set -a; . ./.env; set +a`).
 | `SEARCH_ENGINE_MONGO_DATABASE` | `search_engine` | Database name. |
 | `SEARCH_ENGINE_API_TOKEN` | unset | Enables `POST /api/documents` with this bearer token. |
 | `SEARCH_ENGINE_SECURE_COOKIES` | `0` | Set to `1` when served over HTTPS. |
+| `SEARCH_ENGINE_ALLOWED_HOSTS` | `localhost,127.0.0.1,[::1]` | Comma-separated `Host` names to serve; others get 400 (blocks DNS rebinding). Add your domain when deployed, or `*` to allow any. |
 | `SEARCH_ENGINE_DEBUG` | `0` | Bottle debug mode and verbose logs. Never enable in production. |
 
 ## HTTP endpoints
@@ -114,4 +115,4 @@ SEARCH_ENGINE_TEST_MONGO_URI=mongodb://localhost:27017 pytest
 
 For production, serve with any WSGI server, for example
 `waitress-serve --call search_engine.wsgi:application`, behind HTTPS with
-`SEARCH_ENGINE_SECURE_COOKIES=1`.
+`SEARCH_ENGINE_SECURE_COOKIES=1` and your domain in `SEARCH_ENGINE_ALLOWED_HOSTS`.

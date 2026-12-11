@@ -15,4 +15,9 @@ def application() -> bottle.Bottle:
     store = build_store(settings)
     if isinstance(store, MemoryStore):
         load_sample_documents(store)
-    return create_app(store, api_token=settings.api_token, secure_cookies=settings.secure_cookies)
+    return create_app(
+        store,
+        api_token=settings.api_token,
+        secure_cookies=settings.secure_cookies,
+        allowed_hosts=settings.allowed_hosts,
+    )

@@ -8,6 +8,7 @@ from pathlib import Path
 
 import bottle
 
+from search_engine.config import DEFAULT_ALLOWED_HOSTS
 from search_engine.snippets import make_snippet
 from search_engine.store import MAX_QUERY_LENGTH, DocumentStore, ValidationError, validate_query
 
@@ -44,14 +45,35 @@ def _parse_limit(raw: str | None) -> int:
     return max(1, min(value, MAX_LIMIT))
 
 
-def create_app(store: DocumentStore, *, api_token: str | None = None, secure_cookies: bool = False) -> bottle.Bottle:
+def _host_name(host_header: str) -> str:
+    host = host_header.strip().lower()
+    if host.startswith("["):
+        return host.partition("]")[0] + "]"
+    return host.rpartition(":")[0] if ":" in host else host
+
+
+def create_app(
+    store: DocumentStore,
+    *,
+    api_token: str | None = None,
+    secure_cookies: bool = False,
+    allowed_hosts: tuple[str, ...] = DEFAULT_ALLOWED_HOSTS,
+) -> bottle.Bottle:
     """Build the WSGI application around ``store``.
 
     ``api_token``, when set, is required as a ``Bearer`` token to add
     documents through the JSON API. Without it the API is read-only.
+    Requests whose ``Host`` is not in ``allowed_hosts`` get 400, which blocks
+    DNS-rebinding attacks; ``"*"`` allows any host.
     """
     app = bottle.Bottle()
     app.config["search_engine.store"] = store
+    allowed = {h.lower() for h in allowed_hosts}
+
+    @app.hook("before_request")
+    def check_host() -> None:
+        if "*" not in allowed and _host_name(bottle.request.get_header("Host", "")) not in allowed:
+            bottle.abort(400, "Host not allowed. Add it to SEARCH_ENGINE_ALLOWED_HOSTS.")
 
     @app.hook("after_request")
     def add_security_headers() -> None:

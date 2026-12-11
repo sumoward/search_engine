@@ -61,7 +61,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     if command == "seed":
         return 0
 
-    app = create_app(store, api_token=settings.api_token, secure_cookies=settings.secure_cookies)
+    app = create_app(
+        store,
+        api_token=settings.api_token,
+        secure_cookies=settings.secure_cookies,
+        allowed_hosts=settings.allowed_hosts,
+    )
     bottle.debug(settings.debug)
     bottle.run(
         app,
