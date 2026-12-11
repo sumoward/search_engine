@@ -46,7 +46,8 @@ search-engine serve
 
 ## Configuration
 
-All settings are environment variables; see [`.env.example`](.env.example).
+All settings are environment variables; see [`.env.example`](.env.example). The app does not
+load a `.env` file itself, so export it first (`set -a; . ./.env; set +a`).
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
