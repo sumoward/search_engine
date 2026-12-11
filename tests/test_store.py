@@ -92,10 +92,10 @@ def test_add_rejects_invalid_documents(title: str, body: str, url: str, message:
 
 
 def test_add_normalizes_browser_line_breaks() -> None:
-    body = "line\r\n" * 5_000
+    body = "line\r\n" * 4_000
     assert len(body) > 20_000
     doc = MemoryStore().add("Lines", body)
-    assert doc.body == ("line\n" * 5_000).strip()
+    assert doc.body == ("line\n" * 4_000).strip()
 
 
 def test_search_rejects_overlong_query(store: MemoryStore) -> None:
