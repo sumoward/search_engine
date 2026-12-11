@@ -1,0 +1,26 @@
+:root { --accent: #1a56db; --muted: #5f6368; --border: #dadce0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; color: #202124; line-height: 1.5; }
+a { color: var(--accent); }
+.site-header { display: flex; gap: 1rem; align-items: center; padding: 0.75rem 1.5rem; border-bottom: 1px solid var(--border); }
+.site-header nav { margin-left: auto; }
+.brand { font-weight: 700; text-decoration: none; }
+main { max-width: 48rem; margin: 0 auto; padding: 1.5rem; }
+input, textarea, button { font: inherit; padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; }
+button { background: var(--accent); color: #fff; border-color: var(--accent); cursor: pointer; }
+.search-bar { display: flex; gap: 0.5rem; flex: 1; max-width: 32rem; }
+.search-bar input { flex: 1; }
+.hero { text-align: center; padding-top: 4rem; }
+.hero form { display: flex; gap: 0.5rem; justify-content: center; }
+.hero input { width: min(32rem, 100%); }
+.muted, .url { color: var(--muted); font-size: 0.9rem; }
+.url { color: #188038; word-break: break-all; }
+.results { list-style: none; padding: 0; }
+.results li { margin-bottom: 1.5rem; }
+.results h2 { font-size: 1.15rem; margin: 0; }
+.results p { margin: 0.25rem 0 0; }
+mark { background: #fde68a; padding: 0 0.1em; }
+.error { color: #b3261e; background: #fce8e6; padding: 0.75rem; border-radius: 0.5rem; }
+.document-form { display: grid; gap: 1rem; }
+.document-form label { display: grid; gap: 0.25rem; font-weight: 600; }
+.site-footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 2rem; }
