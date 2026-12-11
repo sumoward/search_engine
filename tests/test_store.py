@@ -16,15 +16,26 @@ def test_tokenize_examples() -> None:
     assert tokenize("the a of") == []
 
 
-def test_tokenize_folds_plurals() -> None:
-    assert tokenize("indexes queries engines boxes class status") == [
-        "index",
-        "query",
-        "engine",
-        "box",
-        "class",
-        "status",
-    ]
+@pytest.mark.parametrize(
+    ("singular", "plural"),
+    [
+        ("index", "indexes"),
+        ("query", "queries"),
+        ("engine", "engines"),
+        ("box", "boxes"),
+        ("size", "sizes"),
+        ("cache", "caches"),
+        ("match", "matches"),
+        ("horse", "horses"),
+        ("class", "classes"),
+    ],
+)
+def test_plurals_and_singulars_share_a_token(singular: str, plural: str) -> None:
+    assert tokenize(singular) == tokenize(plural)
+
+
+def test_tokenize_keeps_words_ending_in_s() -> None:
+    assert tokenize("class status analysis") == ["class", "status", "analysis"]
 
 
 def test_plural_query_matches_singular_document() -> None:
