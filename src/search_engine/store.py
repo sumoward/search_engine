@@ -89,20 +89,14 @@ class DocumentStore(Protocol):
 
 
 def normalize(word: str) -> str:
-    """Lowercase ``word`` and fold simple English plurals onto a shared stem.
-
-    A trailing ``e`` is dropped after plural folding so both spellings meet:
-    ``size``/``sizes`` -> ``siz``, ``cache``/``caches`` -> ``cach``.
-    """
+    """Lowercase ``word`` and fold simple English plurals onto their singular form."""
     word = word.casefold()
     if len(word) > 4 and word.endswith("ies"):
-        word = word[:-3] + "y"
-    elif word.endswith(("xes", "ches", "shes", "sses", "zes")):
-        word = word[:-2]
-    elif len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "us", "is")):
-        word = word[:-1]
-    if len(word) > 3 and word.endswith("e"):
-        word = word[:-1]
+        return word[:-3] + "y"
+    if word.endswith(("xes", "ches", "shes", "sses", "zzes")):
+        return word[:-2]
+    if len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "us", "is")):
+        return word[:-1]
     return word
 
 

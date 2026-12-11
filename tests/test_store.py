@@ -24,7 +24,7 @@ def test_tokenize_examples() -> None:
         ("engine", "engines"),
         ("box", "boxes"),
         ("size", "sizes"),
-        ("cache", "caches"),
+        ("buzz", "buzzes"),
         ("match", "matches"),
         ("horse", "horses"),
         ("class", "classes"),
@@ -32,6 +32,11 @@ def test_tokenize_examples() -> None:
 )
 def test_plurals_and_singulars_share_a_token(singular: str, plural: str) -> None:
     assert tokenize(singular) == tokenize(plural)
+
+
+def test_unrelated_words_stay_distinct() -> None:
+    assert tokenize("sit") != tokenize("site")
+    assert MemoryStore().search("sit") == []
 
 
 def test_tokenize_keeps_words_ending_in_s() -> None:
