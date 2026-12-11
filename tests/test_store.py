@@ -80,11 +80,22 @@ def test_add_returns_document_and_updates_count() -> None:
         ("x" * 201, "body", "", "title must be at most"),
         ("t", "body", "javascript:alert(1)", "absolute http(s) URL"),
         ("t", "body", "/relative", "absolute http(s) URL"),
+        ("t", "body", "http://[::1", "absolute http(s) URL"),
+        ("t", "body", "http://example.com:abc/", "absolute http(s) URL"),
+        ("t", "body", "http://example.com:99999/", "absolute http(s) URL"),
+        ("t", "body", "http://:80/", "absolute http(s) URL"),
     ],
 )
 def test_add_rejects_invalid_documents(title: str, body: str, url: str, message: str) -> None:
     with pytest.raises(ValidationError, match=re.escape(message)):
         MemoryStore().add(title, body, url)
+
+
+def test_add_normalizes_browser_line_breaks() -> None:
+    body = "line\r\n" * 5_000
+    assert len(body) > 20_000
+    doc = MemoryStore().add("Lines", body)
+    assert doc.body == ("line\n" * 5_000).strip()
 
 
 def test_search_rejects_overlong_query(store: MemoryStore) -> None:

@@ -115,7 +115,8 @@ def validate_document(title: str, body: str, url: str = "") -> tuple[str, str, s
     """Return a cleaned ``(title, body, url)`` tuple or raise :class:`ValidationError`."""
     if not all(isinstance(v, str) for v in (title, body, url)):
         raise ValidationError("title, body and url must be strings")
-    title, body, url = title.strip(), body.strip(), url.strip()
+    title, url = title.strip(), url.strip()
+    body = body.replace("\r\n", "\n").replace("\r", "\n").strip()
     if not title:
         raise ValidationError("title is required")
     if len(title) > MAX_TITLE_LENGTH:
@@ -127,8 +128,13 @@ def validate_document(title: str, body: str, url: str = "") -> tuple[str, str, s
     if url:
         if len(url) > MAX_URL_LENGTH:
             raise ValidationError(f"url must be at most {MAX_URL_LENGTH} characters")
-        parsed = urlparse(url)
-        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        try:
+            parsed = urlparse(url)
+            valid = parsed.scheme in ("http", "https") and bool(parsed.hostname)
+            parsed.port  # noqa: B018 - raises ValueError for a non-numeric or out-of-range port
+        except ValueError:
+            valid = False
+        if not valid:
             raise ValidationError("url must be an absolute http(s) URL")
     return title, body, url
 
