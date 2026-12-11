@@ -131,3 +131,14 @@ def test_not_found_pages(client: TestApp) -> None:
 def test_static_css_served(client: TestApp) -> None:
     assert client.get("/static/style.css").content_type == "text/css"
     client.get("/static/../app.py", status=[403, 404])
+
+
+def test_large_multibyte_document_fits_request_limit(client) -> None:
+    api_headers = {"Authorization": f"Bearer {API_TOKEN}"}
+    body = "\u6587" * 20_000
+    res = client.post_json("/api/documents", {"title": "CJK", "body": body}, headers=api_headers)
+    assert res.status_int == 201
+    form = client.get("/documents/new").forms["document-form"]
+    form["title"] = "CJK form"
+    form["body"] = body
+    assert form.submit().status_int == 201

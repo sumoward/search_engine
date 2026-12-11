@@ -18,6 +18,10 @@ CSRF_COOKIE = "csrf_token"
 DEFAULT_LIMIT = 10
 MAX_LIMIT = 50
 
+# Bottle's 100 KB default rejects bodies inside the 20,000-character limit once
+# non-ASCII text is URL- or JSON-escaped (up to 12 bytes per character).
+bottle.BaseRequest.MEMFILE_MAX = 1024 * 1024
+
 SECURITY_HEADERS = {
     "Content-Security-Policy": "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; "
     "frame-ancestors 'none'; base-uri 'none'",
