@@ -116,3 +116,14 @@ SEARCH_ENGINE_TEST_MONGO_URI=mongodb://localhost:27017 pytest
 For production, serve with any WSGI server, for example
 `waitress-serve --call search_engine.wsgi:application`, behind HTTPS with
 `SEARCH_ENGINE_SECURE_COOKIES=1` and your domain in `SEARCH_ENGINE_ALLOWED_HOSTS`.
+
+## Documentation
+
+- [Wiki seed pages](wiki/Home.md) in this repository (to be published to the GitHub wiki)
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Code of conduct](CODE_OF_CONDUCT.md)
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).
